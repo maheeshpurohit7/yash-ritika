@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Yash weds Ritika | Royal Wedding Patrika</title>
+<title>Yash weds Ritika</title>
 <meta name="description" content="With the blessings of Shri Ganesh ji and our elders, we invite you to the wedding of Chi. Yashpal Singh & Sau. Ka. Chi. Ritika Kanwar.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -793,11 +793,10 @@ $('s-place').textContent = W.mainPlace;
 
 /* ---------- events + day filter ---------- */
 const uniqueDates = [...new Set(W.events.map(e=>e.date))];
-$('filter-bar').innerHTML = `<button class="pill active" type="button" data-date="all">All Celebrations</button>` +
-  uniqueDates.map(dt=>{
-    const d = parse(dt);
-    return `<button class="pill" type="button" data-date="${dt}">${fmt(d,{day:'numeric',month:'short'})}</button>`;
-  }).join('');
+$('filter-bar').innerHTML = uniqueDates.map((dt, idx)=>{
+  const d = parse(dt);
+  return `<button class="pill${idx===0?' active':''}" type="button" data-date="${dt}">${fmt(d,{day:'numeric',month:'short'})}</button>`;
+}).join('');
 
 $('events-list').innerHTML = W.events.map(e=>{
   const d = parse(e.date);
@@ -821,9 +820,10 @@ $('filter-bar').addEventListener('click', ev=>{
   if(!btn) return;
   const chosen = btn.dataset.date;
   $('filter-bar').querySelectorAll('.pill').forEach(b=>b.classList.toggle('active', b===btn));
-  $('events-list').querySelectorAll('.ev').forEach(card=>{
-    card.classList.toggle('hidden', chosen!=='all' && card.dataset.date!==chosen);
-  });
+  const target = $('events-list').querySelector(`.ev[data-date="${chosen}"]`);
+  if(target){
+    target.scrollIntoView({behavior:'smooth', block:'center'});
+  }
 });
 
 /* ---------- venues ---------- */
